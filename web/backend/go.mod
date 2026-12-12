@@ -1,4 +1,4 @@
-module backend
+module github.com/Alonza0314/quant-tranc/web/backend
 
 go 1.26.2
 

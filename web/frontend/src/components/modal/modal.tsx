@@ -20,7 +20,7 @@ export default function Modal({
   title, 
   children,
   onSubmit,
-  submitLabel = 'Submit',
+  submitLabel = '確定',
   submitDisabled = false,
   actions,
 }: ModalProps) {
@@ -28,7 +28,7 @@ export default function Modal({
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.modal}>
+      <div className={styles.modal} role="dialog" aria-modal="true" aria-label={title}>
         <div className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
         </div>
@@ -37,7 +37,7 @@ export default function Modal({
         </div>
         <div className={styles.footer}>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            取消
           </Button>
           {actions}
           {onSubmit && (

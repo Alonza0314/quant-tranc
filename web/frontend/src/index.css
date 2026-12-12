@@ -4,10 +4,29 @@
   box-sizing: border-box;
 }
 
+/* Design tokens. Gains are red and losses green, the Taiwan market convention. */
 :root {
-  font-family: 'Segoe UI', 'Noto Sans', sans-serif;
-  line-height: 1.5;
+  --bg: #ffffff;
+  --panel: #f6f8f8;
+  --ink: #14161a;
+  --mute: #5b6466;
+  --rule: #dde2e2;
+  --teal: #0b5d63;
+  --teal-dark: #08474c;
+  --tint: #e8f2f2;
+  --accent: #c2560c;
+  --up: #c8102e;
+  --up-tint: #fdecee;
+  --down: #0a7d3c;
+  --down-tint: #e6f5ec;
+  --radius: 10px;
+  --font-text: Inter, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-figure: 'Libre Caslon Text', 'Noto Sans TC', Georgia, serif;
+
+  font-family: var(--font-text);
+  line-height: 1.55;
   font-weight: 400;
+  color: var(--ink);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -18,6 +37,20 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

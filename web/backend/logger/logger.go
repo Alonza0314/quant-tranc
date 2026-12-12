@@ -16,6 +16,8 @@ type BackendLogger struct {
 	GinLog  loggergoModel.LoggerInterface
 	CtxLog  loggergoModel.LoggerInterface
 	DbLog   loggergoModel.LoggerInterface
+	MktLog  loggergoModel.LoggerInterface
+	StgLog  loggergoModel.LoggerInterface
 }
 
 func NewBackendLogger(level loggergoUtil.LogLevelString, filePath string, debugMode bool) *BackendLogger {
@@ -32,5 +34,7 @@ func NewBackendLogger(level loggergoUtil.LogLevelString, filePath string, debugM
 		GinLog:  logger.WithTags(API_LOG),
 		CtxLog:  logger.WithTags(CTX_LOG),
 		DbLog:   logger.WithTags(DB_LOG),
+		MktLog:  logger.WithTags(MKT_LOG),
+		StgLog:  logger.WithTags(STG_LOG),
 	}
 }

@@ -44,7 +44,7 @@ function SingleSuccess({
         type="button" 
         className={styles.closeButton}
         onClick={() => onClose(success.id)}
-        aria-label="Close success message"
+        aria-label="關閉訊息"
       >
         x
       </button>

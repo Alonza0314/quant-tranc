@@ -18,6 +18,10 @@ type BackendIE struct {
 	Db DbIE `yaml:"db" valid:"required"`
 
 	FrontendFilePath string `yaml:"frontendFilePath" valid:"required"`
+
+	Market MarketIE `yaml:"market" valid:"required"`
+
+	History HistoryIE `yaml:"history" valid:"required"`
 }
 
 type JWTIE struct {
@@ -28,6 +32,21 @@ type JWTIE struct {
 type DbIE struct {
 	Type string `yaml:"type" valid:"required"`
 	Path string `yaml:"path"`
+}
+
+// MarketIE configures the TWSE quote fetcher, a Python script embedded in the binary.
+type MarketIE struct {
+	Python   string        `yaml:"python" valid:"required"`
+	Timeout  time.Duration `yaml:"timeout" valid:"required"`
+	CacheTTL time.Duration `yaml:"cacheTTL" valid:"required"`
+}
+
+// HistoryIE configures the background download of daily closes for the whole
+// market, which the strategies and recommendations run on.
+type HistoryIE struct {
+	Days         int           `yaml:"days" valid:"required"`         // calendar days to keep
+	SyncInterval time.Duration `yaml:"syncInterval" valid:"required"` // between checks for new days
+	Pause        time.Duration `yaml:"pause" valid:"required"`        // between two fetched days
 }
 
 type LoggerIE struct {

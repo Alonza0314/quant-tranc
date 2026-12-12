@@ -1,8 +1,10 @@
 package processor
 
 import (
-	"backend/internal/context"
-	"backend/logger"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/context"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/history"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/market"
+	"github.com/Alonza0314/quant-tranc/web/backend/logger"
 	"time"
 )
 
@@ -15,6 +17,11 @@ type ProcessorIE struct {
 
 	*context.SystemContext
 
+	QuoteSource    *market.QuoteSource
+	OverviewSource *market.OverviewSource
+	StockSource    *market.StockSource
+	History        *history.Syncer
+
 	*logger.BackendLogger
 }
 
@@ -26,6 +33,11 @@ type Processor struct {
 	jwtExpiresIn time.Duration
 
 	*context.SystemContext
+
+	quoteSource    *market.QuoteSource
+	overviewSource *market.OverviewSource
+	stockSource    *market.StockSource
+	history        *history.Syncer
 
 	*logger.BackendLogger
 }
@@ -40,12 +52,19 @@ func NewProcessor(ie *ProcessorIE) *Processor {
 
 		SystemContext: ie.SystemContext,
 
+		quoteSource:    ie.QuoteSource,
+		overviewSource: ie.OverviewSource,
+		stockSource:    ie.StockSource,
+		history:        ie.History,
+
 		BackendLogger: ie.BackendLogger,
 	}
 }
 
 func (p *Processor) Release() {
 	p.ProcLog.Infoln("Release processor...")
+
+	p.history.Stop()
 
 	p.SystemContext.Release()
 

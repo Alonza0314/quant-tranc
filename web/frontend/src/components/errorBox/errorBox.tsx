@@ -44,7 +44,7 @@ function SingleError({
         type="button" 
         className={styles.closeButton}
         onClick={() => onClose(error.id)}
-        aria-label="Close error message"
+        aria-label="關閉錯誤訊息"
       >
         x
       </button>

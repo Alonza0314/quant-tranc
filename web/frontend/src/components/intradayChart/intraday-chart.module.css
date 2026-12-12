@@ -1,0 +1,35 @@
+.wrap {
+  position: relative;
+}
+
+.wrap svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.wrap text {
+  font: 12px var(--font-text);
+  fill: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  position: absolute;
+  top: 0;
+  left: 0.25rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  padding: 0 0.25rem;
+  pointer-events: none;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}

@@ -5,14 +5,30 @@ backend:
   port: 8888
 
   jwt:
-    secret: "full-stack-framework"
+    # change this before exposing the server
+    secret: "quant-tranc-change-me"
     expiresIn: 1h
 
   db:
     type: "bbolt"
-    path: "/tmp/system.db"
+    path: "/tmp/quant-tranc.db"
 
   frontendFilePath: "build/frontend"
+
+  market:
+    # Python 3 that runs the embedded TWSE quote script (standard library only)
+    python: "python3"
+    timeout: 10s
+    # how long one fetched quote is reused; TWSE itself updates about every 5s
+    cacheTTL: 5s
+
+  history:
+    # calendar days of daily closes to keep for the whole market (about 3 years);
+    # the first download takes about 1.5 hours, then only new days are fetched
+    days: 1095
+    syncInterval: 30m
+    # wait between two fetched days so TWSE does not block us
+    pause: 1500ms
 
 logger:
   level: "info"

@@ -1,0 +1,36 @@
+.box {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--teal);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 0.875rem;
+}
+
+.warn {
+  border-left-color: var(--accent);
+}
+
+.text {
+  color: var(--ink);
+}
+
+.error {
+  color: var(--mute);
+}
+
+.bar {
+  height: 6px;
+  margin-top: 0.6rem;
+  border-radius: 999px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.4s ease;
+}

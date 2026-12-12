@@ -1,0 +1,140 @@
+.wrap {
+  position: relative;
+  width: 100%;
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--mute);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+
+.legendClose::before,
+.legendMa20::before,
+.legendMa60::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.legendClose::before { border-top: 2.5px solid var(--ink); }
+.legendMa20::before { border-top: 2px solid var(--accent); }
+.legendMa60::before { border-top: 2px solid var(--teal); }
+
+.legendMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.buyDot,
+.sellDot {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+.buyDot { border-bottom: 9px solid var(--up); }
+.sellDot { margin-left: 0.4rem; border-top: 9px solid var(--down); }
+
+.svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.yLabel {
+  font-size: 11px;
+  fill: var(--mute);
+  dominant-baseline: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.xLabel {
+  font-size: 11px;
+  fill: var(--mute);
+}
+
+.close {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ma20 {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.ma60 {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.5;
+}
+
+.level_entry,
+.level_stop,
+.level_target {
+  stroke-width: 1.25;
+  stroke-dasharray: 6 4;
+}
+
+.level_entry { stroke: var(--mute); }
+.level_stop { stroke: var(--down); }
+.level_target { stroke: var(--up); }
+
+.levelLabel {
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+
+.levelText_entry { fill: var(--mute); }
+.levelText_stop { fill: var(--down); }
+.levelText_target { fill: var(--up); }
+
+.buy { fill: var(--up); }
+.sell { fill: var(--down); }
+
+.cursor {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.tip {
+  position: absolute;
+  top: 1.6rem;
+  width: 160px;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.95);
+  font-size: 0.75rem;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}

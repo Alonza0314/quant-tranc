@@ -1,8 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * full-stack-framework API
- * Automatically generated OpenAPI spec from Postman collection \"full-stack-framework\"
+ * quant-tranc API
+ * The source of truth for the backend API. Edit this file, then run `make openapi` to regenerate web/frontend/src/api.
  *
  * The version of the OpenAPI document: 1.0.0
  * 
@@ -23,6 +23,122 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface BuyRecommendation {
+    'strategyId': string;
+    'strategyName': string;
+    'code': string;
+    'name': string;
+    'market': string;
+    'close': number;
+    'reason': string;
+    'metrics': Array<Metric>;
+    /**
+     * Suggested shares, 0 when the budget is too small
+     */
+    'shares': number;
+    'amount': number;
+    'rank': number;
+    /**
+     * Beyond the free slots, an alternative
+     */
+    'backup': boolean;
+}
+export interface CompanyProfile {
+    'fullName': string;
+    'chairman': string;
+    'listedOn': string | null;
+    'foundedOn': string | null;
+    /**
+     * Paid-in capital, NT$
+     */
+    'capital': number | null;
+    'website': string;
+    'address': string;
+}
+export interface DailyBar {
+    'date': string;
+    'open': number;
+    'high': number;
+    'low': number;
+    'close': number;
+    /**
+     * Board lots (張)
+     */
+    'volume': number;
+}
+export interface EquityPoint {
+    'date': string;
+    'value': number;
+}
+export interface HistoryStatus {
+    'syncing': boolean;
+    /**
+     * Dates fetched in the current pass
+     */
+    'done': number;
+    /**
+     * Dates the current pass has to fetch
+     */
+    'total': number;
+    'tradingDays': number;
+    'stocks': number;
+    'firstDate': string;
+    'lastDate': string;
+    'lastError': string;
+    /**
+     * RFC 3339, empty before the first pass
+     */
+    'lastSyncAt': string;
+}
+export interface Holding {
+    'id': string;
+    'code': string;
+    'name': string;
+    'strategyId': string;
+    'entryDate': string;
+    'entryPrice': number;
+    'shares': number;
+    'createdAt': string;
+}
+export interface HoldingRecommendation {
+    'holdingId': string;
+    'code': string;
+    'name': string;
+    'strategyId': string;
+    'strategyName': string;
+    'action': HoldingRecommendationActionEnum;
+    'reason': string;
+    'close': number;
+    'entryDate': string;
+    'entryPrice': number;
+    'shares': number;
+    'return': number;
+    'heldDays': number;
+    'maxHoldDays': number;
+    'stopPrice': number | null;
+    'takeProfitPrice': number | null;
+}
+
+export const HoldingRecommendationActionEnum = {
+    Sell: 'sell',
+    Hold: 'hold',
+} as const;
+
+export type HoldingRecommendationActionEnum = typeof HoldingRecommendationActionEnum[keyof typeof HoldingRecommendationActionEnum];
+
+export interface HoldingRequest {
+    'code': string;
+    'strategyId': string;
+    /**
+     * YYYY-MM-DD
+     */
+    'entryDate': string;
+    'entryPrice': number;
+    'shares': number;
+}
+export interface HoldingsResponse {
+    'holdings': Array<Holding>;
+}
 export interface LoginRequest {
     'username': string;
     'password': string;
@@ -31,8 +147,367 @@ export interface LoginResponse {
     'message': string;
     'token': string;
 }
+export interface MarketIndex {
+    'code': string;
+    'name': string;
+    'market': MarketIndexMarketEnum;
+    'value': number | null;
+    'prevClose': number | null;
+    'open': number | null;
+    'high': number | null;
+    'low': number | null;
+    'change': number | null;
+    'changePercent': number | null;
+    /**
+     * NT$ traded today; only for the TAIEX and OTC indexes
+     */
+    'turnover': number | null;
+    /**
+     * One-minute values since the open; empty for sector indexes and futures
+     */
+    'series': Array<PricePoint>;
+    'date': string;
+    'time': string;
+}
+
+export const MarketIndexMarketEnum = {
+    Tse: 'tse',
+    Otc: 'otc',
+    Taifex: 'taifex',
+} as const;
+
+export type MarketIndexMarketEnum = typeof MarketIndexMarketEnum[keyof typeof MarketIndexMarketEnum];
+
+export interface MarketOverviewResponse {
+    'indexes': Array<MarketIndex>;
+    /**
+     * Near-month TAIEX future, null when TAIFEX data is unavailable
+     */
+    'futures': MarketIndex | null;
+    'marketOpen': boolean;
+    'refreshSeconds': number;
+    'fetchedAt': string;
+}
 export interface MessageResponse {
     'message'?: string;
+}
+export interface Metric {
+    'label': string;
+    'value': string;
+}
+export interface OrderLevel {
+    'price': number;
+    /**
+     * Board lots (張)
+     */
+    'volume': number;
+}
+export interface Plan {
+    'strategyId': string;
+    /**
+     * Percent of the capital
+     */
+    'allocationPct': number;
+    'maxPositions': number;
+    'params': { [key: string]: number; };
+}
+export interface PlanSummary {
+    'strategyId': string;
+    'strategyName': string;
+    'budget': number;
+    'perPosition': number;
+    'maxPositions': number;
+    'held': number;
+    'matches': number;
+    'note': string;
+}
+export interface PricePoint {
+    'time': string;
+    'value': number;
+}
+export interface Quote {
+    'code': string;
+    'name': string;
+    /**
+     * tse for listed, otc for over-the-counter
+     */
+    'market': QuoteMarketEnum;
+    /**
+     * Last trade; before any trade, the order book midpoint or the previous close
+     */
+    'price': number | null;
+    /**
+     * False when there has been no trade yet today
+     */
+    'traded': boolean;
+    'prevClose': number | null;
+    'open': number | null;
+    'high': number | null;
+    'low': number | null;
+    'change': number | null;
+    'changePercent': number | null;
+    /**
+     * Board lots (張) traded today
+     */
+    'volume': number;
+    'bid': number | null;
+    'ask': number | null;
+    /**
+     * Five best bids, best first
+     */
+    'bids': Array<OrderLevel>;
+    /**
+     * Five best asks, best first
+     */
+    'asks': Array<OrderLevel>;
+    'limitUp': number | null;
+    'limitDown': number | null;
+    'date': string;
+    /**
+     * Taipei time of the quote, HH:MM:SS
+     */
+    'time': string;
+}
+
+export const QuoteMarketEnum = {
+    Tse: 'tse',
+    Otc: 'otc',
+} as const;
+
+export type QuoteMarketEnum = typeof QuoteMarketEnum[keyof typeof QuoteMarketEnum];
+
+export interface QuotesResponse {
+    'quotes': Array<Quote>;
+    /**
+     * Requested codes the exchange does not know
+     */
+    'notFound': Array<string>;
+    /**
+     * Whether the regular session (09:00-13:30 Taipei, weekdays) is running
+     */
+    'marketOpen': boolean;
+    /**
+     * Suggested polling interval
+     */
+    'refreshSeconds': number;
+    'fetchedAt': string;
+}
+export interface Recommendations {
+    /**
+     * The close the signals come from
+     */
+    'date': string;
+    'plans': Array<PlanSummary>;
+    'buys': Array<BuyRecommendation>;
+    'holdings': Array<HoldingRecommendation>;
+}
+export interface RecommendationsResponse {
+    'settings': Settings;
+    'history': HistoryStatus;
+    'recommendations': Recommendations;
+}
+export interface Settings {
+    'capital': number;
+    'oddLot': boolean;
+    'plans': Array<Plan>;
+}
+export interface SignalDetail {
+    'date': string;
+    'code': string;
+    'name': string;
+    'market': string;
+    'close': number;
+    'strategyId': string;
+    'strategyName': string;
+    'status': SignalDetailStatusEnum;
+    'reason': string;
+    'metrics': Array<Metric>;
+    'rank': number;
+    'matches': number;
+    'idleReason': string;
+    'planApplied': boolean;
+    'params': { [key: string]: number; };
+    'rules': Array<string>;
+    'exitPlan': Array<string>;
+    'levels': Array<SignalLevel>;
+    'order': SignalOrder | null;
+    'holding': HoldingRecommendation | null;
+    'chart': Array<SignalPoint>;
+    'past': SignalPast | null;
+}
+
+export const SignalDetailStatusEnum = {
+    Buy: 'buy',
+    Backup: 'backup',
+    Hold: 'hold',
+    Sell: 'sell',
+    Match: 'match',
+    None: 'none',
+} as const;
+
+export type SignalDetailStatusEnum = typeof SignalDetailStatusEnum[keyof typeof SignalDetailStatusEnum];
+
+export interface SignalLevel {
+    'kind': SignalLevelKindEnum;
+    'label': string;
+    'price': number;
+}
+
+export const SignalLevelKindEnum = {
+    Entry: 'entry',
+    Stop: 'stop',
+    Target: 'target',
+} as const;
+
+export type SignalLevelKindEnum = typeof SignalLevelKindEnum[keyof typeof SignalLevelKindEnum];
+
+export interface SignalOrder {
+    'perPosition': number;
+    'shares': number;
+    'amount': number;
+    'oddLot': boolean;
+}
+export interface SignalPast {
+    'startDate': string;
+    'trades': Array<SimTrade>;
+    'closed': number;
+    'wins': number;
+    'avgReturn': number;
+    'avgHold': number;
+}
+export interface SignalPoint {
+    'date': string;
+    'close': number;
+    'ma20': number | null;
+    'ma60': number | null;
+}
+export interface SimMetrics {
+    'totalReturn': number;
+    'cagr': number;
+    'maxDrawdown': number;
+    'sharpe': number;
+    'winRate': number;
+    'trades': number;
+    'avgHoldDays': number;
+    'exposure': number;
+    'costs': number;
+    'benchmarkReturn': number;
+    'benchmarkCagr': number;
+    'benchmarkMaxDrawdown': number;
+}
+export interface SimResult {
+    'startDate': string;
+    'endDate': string;
+    'equity': Array<EquityPoint>;
+    'benchmark': Array<EquityPoint>;
+    'metrics': SimMetrics;
+    'trades': Array<SimTrade>;
+}
+export interface SimTrade {
+    'code': string;
+    'name': string;
+    'entryDate': string;
+    'entryPrice': number;
+    /**
+     * Empty while still held at the end
+     */
+    'exitDate': string;
+    'exitPrice': number;
+    'shares': number;
+    /**
+     * After costs, dividends included
+     */
+    'return': number;
+    'holdDays': number;
+    'entryReason': string;
+    'exitReason': string;
+}
+export interface SimulateRequest {
+    'params': { [key: string]: number; };
+    'capital': number;
+    'maxPositions': number;
+    'oddLot': boolean;
+    /**
+     * Trading days to simulate
+     */
+    'days': number;
+}
+export interface SimulateResponse {
+    'rules': Array<string>;
+    'result': SimResult;
+}
+export interface StockDetailResponse {
+    'code': string;
+    'name': string;
+    'market': StockDetailResponseMarketEnum;
+    /**
+     * Industry name, empty for ETFs
+     */
+    'industry': string;
+    'daily': Array<DailyBar>;
+    'valuation': Valuation | null;
+    /**
+     * Null for ETFs and other funds
+     */
+    'profile': CompanyProfile | null;
+    'fetchedAt': string;
+}
+
+export const StockDetailResponseMarketEnum = {
+    Tse: 'tse',
+    Otc: 'otc',
+} as const;
+
+export type StockDetailResponseMarketEnum = typeof StockDetailResponseMarketEnum[keyof typeof StockDetailResponseMarketEnum];
+
+export interface StockIntradayResponse {
+    'code': string;
+    'date': string;
+    'prevClose': number | null;
+    'series': Array<PricePoint>;
+    'marketOpen': boolean;
+    'refreshSeconds': number;
+    'fetchedAt': string;
+}
+export interface StrategiesResponse {
+    'strategies': Array<StrategyInfo>;
+}
+export interface StrategyInfo {
+    'id': string;
+    'name': string;
+    'category': string;
+    'summary': string;
+    'fits': string;
+    'risks': string;
+    'sources': Array<StrategySource>;
+    'params': Array<StrategyParam>;
+    /**
+     * Rules at the default parameters
+     */
+    'rules': Array<string>;
+}
+export interface StrategyParam {
+    'key': string;
+    'label': string;
+    'unit': string;
+    'help': string;
+    'min': number;
+    'max': number;
+    'step': number;
+    'default': number;
+}
+export interface StrategySource {
+    'title': string;
+    'url': string;
+}
+export interface Valuation {
+    'date': string;
+    'pe': number | null;
+    /**
+     * Percent
+     */
+    'dividendYield': number | null;
+    'pb': number | null;
 }
 
 /**
@@ -40,6 +515,446 @@ export interface MessageResponse {
  */
 export const DefaultApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary Record a holding
+         * @param {HoldingRequest} holdingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        addHolding: async (holdingRequest: HoldingRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'holdingRequest' is not null or undefined
+            assertParamExists('addHolding', 'holdingRequest', holdingRequest)
+            const localVarPath = `/api/holdings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(holdingRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * After selling it.
+         * @summary Remove a holding
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteHolding: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteHolding', 'id', id)
+            const localVarPath = `/api/holdings/{id}`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * How much daily history is stored and whether the background download is running.
+         * @summary Market history status
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHistoryStatus: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/history/status`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Positions the user bought by hand, each tied to a strategy.
+         * @summary Holdings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHoldings: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/holdings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * TAIEX (加權指數), the OTC index (櫃買指數), two sector indexes and the near-month TAIEX future, with today\'s one-minute series for the two main indexes. Cached by the backend for a few seconds. 
+         * @summary Taiwan market snapshot
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMarketOverview: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/market/overview`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Near-real-time quotes from the TWSE market information system for listed (上市) and OTC (上櫃) stocks and ETFs, cached by the backend for a few seconds. Outside trading hours the last session\'s figures are returned. 
+         * @summary Latest TWSE quotes
+         * @param {string} codes Comma-separated stock codes, at most 50
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getQuotes: async (codes: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'codes' is not null or undefined
+            assertParamExists('getQuotes', 'codes', codes)
+            const localVarPath = `/api/quotes`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (codes !== undefined) {
+                localVarQueryParameter['codes'] = codes;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Scans the whole market at the latest close. Lists what each applied strategy buys at the next open, and whether each holding should be sold under its own strategy.
+         * @summary Recommendations for the next session
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRecommendations: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/recommendations`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Capital and applied strategies
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSettings: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/settings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Explains one stock under one strategy at the latest close: today\'s status, reason, exit plan, a price chart and the strategy\'s past trades in this stock. Uses the applied plan\'s params, else the strategy\'s defaults.
+         * @summary Why a stock is (or is not) a signal of a strategy
+         * @param {string} strategyId 
+         * @param {string} code 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSignalDetail: async (strategyId: string, code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'strategyId' is not null or undefined
+            assertParamExists('getSignalDetail', 'strategyId', strategyId)
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getSignalDetail', 'code', code)
+            const localVarPath = `/api/recommendations/{strategyId}/{code}`
+                .replace('{strategyId}', encodeURIComponent(String(strategyId)))
+                .replace('{code}', encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * About four months of daily bars (TWSE for listed, TPEx for OTC), the exchange\'s P/E, dividend yield and P/B, and company facts. Cached for 30 minutes. Use /api/quotes for the live price. 
+         * @summary Stock detail
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStockDetail: async (code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getStockDetail', 'code', code)
+            const localVarPath = `/api/stocks/{code}`
+                .replace('{code}', encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * One-minute closes of the latest session (from Yahoo Finance), cached for 30 seconds.
+         * @summary Stock intraday series
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStockIntraday: async (code: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'code' is not null or undefined
+            assertParamExists('getStockIntraday', 'code', code)
+            const localVarPath = `/api/stocks/{code}/intraday`
+                .replace('{code}', encodeURIComponent(String(code)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Every strategy with its rules, sources and tunable parameters.
+         * @summary Strategy library
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStrategies: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/strategies`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary Login
@@ -104,6 +1019,88 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Allocations must add up to at most 100%.
+         * @summary Save capital and applied strategies
+         * @param {Settings} settings 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putSettings: async (settings: Settings, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'settings' is not null or undefined
+            assertParamExists('putSettings', 'settings', settings)
+            const localVarPath = `/api/settings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(settings, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Backtests the strategy over the stored history. Signals at each close, fills at the next open, Taiwan fees and tax included, compared with buying 0050.
+         * @summary Simulate a strategy
+         * @param {string} id 
+         * @param {SimulateRequest} simulateRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        simulateStrategy: async (id: string, simulateRequest: SimulateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('simulateStrategy', 'id', id)
+            // verify required parameter 'simulateRequest' is not null or undefined
+            assertParamExists('simulateStrategy', 'simulateRequest', simulateRequest)
+            const localVarPath = `/api/strategies/{id}/simulate`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(simulateRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -113,6 +1110,157 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 export const DefaultApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = DefaultApiAxiosParamCreator(configuration)
     return {
+        /**
+         * 
+         * @summary Record a holding
+         * @param {HoldingRequest} holdingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async addHolding(holdingRequest: HoldingRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Holding>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.addHolding(holdingRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.addHolding']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * After selling it.
+         * @summary Remove a holding
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteHolding(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteHolding(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.deleteHolding']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * How much daily history is stored and whether the background download is running.
+         * @summary Market history status
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getHistoryStatus(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HistoryStatus>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getHistoryStatus(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getHistoryStatus']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Positions the user bought by hand, each tied to a strategy.
+         * @summary Holdings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getHoldings(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HoldingsResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getHoldings(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getHoldings']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * TAIEX (加權指數), the OTC index (櫃買指數), two sector indexes and the near-month TAIEX future, with today\'s one-minute series for the two main indexes. Cached by the backend for a few seconds. 
+         * @summary Taiwan market snapshot
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getMarketOverview(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MarketOverviewResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMarketOverview(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getMarketOverview']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Near-real-time quotes from the TWSE market information system for listed (上市) and OTC (上櫃) stocks and ETFs, cached by the backend for a few seconds. Outside trading hours the last session\'s figures are returned. 
+         * @summary Latest TWSE quotes
+         * @param {string} codes Comma-separated stock codes, at most 50
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getQuotes(codes: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QuotesResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getQuotes(codes, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getQuotes']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Scans the whole market at the latest close. Lists what each applied strategy buys at the next open, and whether each holding should be sold under its own strategy.
+         * @summary Recommendations for the next session
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getRecommendations(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecommendationsResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getRecommendations(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getRecommendations']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Capital and applied strategies
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSettings(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Settings>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSettings(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getSettings']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Explains one stock under one strategy at the latest close: today\'s status, reason, exit plan, a price chart and the strategy\'s past trades in this stock. Uses the applied plan\'s params, else the strategy\'s defaults.
+         * @summary Why a stock is (or is not) a signal of a strategy
+         * @param {string} strategyId 
+         * @param {string} code 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSignalDetail(strategyId: string, code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SignalDetail>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSignalDetail(strategyId, code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getSignalDetail']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * About four months of daily bars (TWSE for listed, TPEx for OTC), the exchange\'s P/E, dividend yield and P/B, and company facts. Cached for 30 minutes. Use /api/quotes for the live price. 
+         * @summary Stock detail
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getStockDetail(code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StockDetailResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getStockDetail(code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getStockDetail']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * One-minute closes of the latest session (from Yahoo Finance), cached for 30 seconds.
+         * @summary Stock intraday series
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getStockIntraday(code: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StockIntradayResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getStockIntraday(code, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getStockIntraday']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Every strategy with its rules, sources and tunable parameters.
+         * @summary Strategy library
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getStrategies(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StrategiesResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getStrategies(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.getStrategies']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
         /**
          * 
          * @summary Login
@@ -138,6 +1286,33 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.logout']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Allocations must add up to at most 100%.
+         * @summary Save capital and applied strategies
+         * @param {Settings} settings 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async putSettings(settings: Settings, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Settings>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.putSettings(settings, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.putSettings']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Backtests the strategy over the stored history. Signals at each close, fills at the next open, Taiwan fees and tax included, compared with buying 0050.
+         * @summary Simulate a strategy
+         * @param {string} id 
+         * @param {SimulateRequest} simulateRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async simulateStrategy(id: string, simulateRequest: SimulateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SimulateResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.simulateStrategy(id, simulateRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.simulateStrategy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -147,6 +1322,121 @@ export const DefaultApiFp = function(configuration?: Configuration) {
 export const DefaultApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = DefaultApiFp(configuration)
     return {
+        /**
+         * 
+         * @summary Record a holding
+         * @param {HoldingRequest} holdingRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        addHolding(holdingRequest: HoldingRequest, options?: RawAxiosRequestConfig): AxiosPromise<Holding> {
+            return localVarFp.addHolding(holdingRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * After selling it.
+         * @summary Remove a holding
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteHolding(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteHolding(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * How much daily history is stored and whether the background download is running.
+         * @summary Market history status
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHistoryStatus(options?: RawAxiosRequestConfig): AxiosPromise<HistoryStatus> {
+            return localVarFp.getHistoryStatus(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Positions the user bought by hand, each tied to a strategy.
+         * @summary Holdings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHoldings(options?: RawAxiosRequestConfig): AxiosPromise<HoldingsResponse> {
+            return localVarFp.getHoldings(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * TAIEX (加權指數), the OTC index (櫃買指數), two sector indexes and the near-month TAIEX future, with today\'s one-minute series for the two main indexes. Cached by the backend for a few seconds. 
+         * @summary Taiwan market snapshot
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMarketOverview(options?: RawAxiosRequestConfig): AxiosPromise<MarketOverviewResponse> {
+            return localVarFp.getMarketOverview(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Near-real-time quotes from the TWSE market information system for listed (上市) and OTC (上櫃) stocks and ETFs, cached by the backend for a few seconds. Outside trading hours the last session\'s figures are returned. 
+         * @summary Latest TWSE quotes
+         * @param {string} codes Comma-separated stock codes, at most 50
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getQuotes(codes: string, options?: RawAxiosRequestConfig): AxiosPromise<QuotesResponse> {
+            return localVarFp.getQuotes(codes, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Scans the whole market at the latest close. Lists what each applied strategy buys at the next open, and whether each holding should be sold under its own strategy.
+         * @summary Recommendations for the next session
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRecommendations(options?: RawAxiosRequestConfig): AxiosPromise<RecommendationsResponse> {
+            return localVarFp.getRecommendations(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Capital and applied strategies
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSettings(options?: RawAxiosRequestConfig): AxiosPromise<Settings> {
+            return localVarFp.getSettings(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Explains one stock under one strategy at the latest close: today\'s status, reason, exit plan, a price chart and the strategy\'s past trades in this stock. Uses the applied plan\'s params, else the strategy\'s defaults.
+         * @summary Why a stock is (or is not) a signal of a strategy
+         * @param {string} strategyId 
+         * @param {string} code 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSignalDetail(strategyId: string, code: string, options?: RawAxiosRequestConfig): AxiosPromise<SignalDetail> {
+            return localVarFp.getSignalDetail(strategyId, code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * About four months of daily bars (TWSE for listed, TPEx for OTC), the exchange\'s P/E, dividend yield and P/B, and company facts. Cached for 30 minutes. Use /api/quotes for the live price. 
+         * @summary Stock detail
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStockDetail(code: string, options?: RawAxiosRequestConfig): AxiosPromise<StockDetailResponse> {
+            return localVarFp.getStockDetail(code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * One-minute closes of the latest session (from Yahoo Finance), cached for 30 seconds.
+         * @summary Stock intraday series
+         * @param {string} code Stock code such as 2330 or 00631L
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStockIntraday(code: string, options?: RawAxiosRequestConfig): AxiosPromise<StockIntradayResponse> {
+            return localVarFp.getStockIntraday(code, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Every strategy with its rules, sources and tunable parameters.
+         * @summary Strategy library
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getStrategies(options?: RawAxiosRequestConfig): AxiosPromise<StrategiesResponse> {
+            return localVarFp.getStrategies(options).then((request) => request(axios, basePath));
+        },
         /**
          * 
          * @summary Login
@@ -166,6 +1456,27 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         logout(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.logout(options).then((request) => request(axios, basePath));
         },
+        /**
+         * Allocations must add up to at most 100%.
+         * @summary Save capital and applied strategies
+         * @param {Settings} settings 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putSettings(settings: Settings, options?: RawAxiosRequestConfig): AxiosPromise<Settings> {
+            return localVarFp.putSettings(settings, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Backtests the strategy over the stored history. Signals at each close, fills at the next open, Taiwan fees and tax included, compared with buying 0050.
+         * @summary Simulate a strategy
+         * @param {string} id 
+         * @param {SimulateRequest} simulateRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        simulateStrategy(id: string, simulateRequest: SimulateRequest, options?: RawAxiosRequestConfig): AxiosPromise<SimulateResponse> {
+            return localVarFp.simulateStrategy(id, simulateRequest, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -173,6 +1484,133 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
  * DefaultApi - object-oriented interface
  */
 export class DefaultApi extends BaseAPI {
+    /**
+     * 
+     * @summary Record a holding
+     * @param {HoldingRequest} holdingRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public addHolding(holdingRequest: HoldingRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).addHolding(holdingRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * After selling it.
+     * @summary Remove a holding
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public deleteHolding(id: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).deleteHolding(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * How much daily history is stored and whether the background download is running.
+     * @summary Market history status
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getHistoryStatus(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getHistoryStatus(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Positions the user bought by hand, each tied to a strategy.
+     * @summary Holdings
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getHoldings(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getHoldings(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * TAIEX (加權指數), the OTC index (櫃買指數), two sector indexes and the near-month TAIEX future, with today\'s one-minute series for the two main indexes. Cached by the backend for a few seconds. 
+     * @summary Taiwan market snapshot
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getMarketOverview(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getMarketOverview(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Near-real-time quotes from the TWSE market information system for listed (上市) and OTC (上櫃) stocks and ETFs, cached by the backend for a few seconds. Outside trading hours the last session\'s figures are returned. 
+     * @summary Latest TWSE quotes
+     * @param {string} codes Comma-separated stock codes, at most 50
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getQuotes(codes: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getQuotes(codes, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Scans the whole market at the latest close. Lists what each applied strategy buys at the next open, and whether each holding should be sold under its own strategy.
+     * @summary Recommendations for the next session
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getRecommendations(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getRecommendations(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Capital and applied strategies
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getSettings(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getSettings(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Explains one stock under one strategy at the latest close: today\'s status, reason, exit plan, a price chart and the strategy\'s past trades in this stock. Uses the applied plan\'s params, else the strategy\'s defaults.
+     * @summary Why a stock is (or is not) a signal of a strategy
+     * @param {string} strategyId 
+     * @param {string} code 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getSignalDetail(strategyId: string, code: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getSignalDetail(strategyId, code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * About four months of daily bars (TWSE for listed, TPEx for OTC), the exchange\'s P/E, dividend yield and P/B, and company facts. Cached for 30 minutes. Use /api/quotes for the live price. 
+     * @summary Stock detail
+     * @param {string} code Stock code such as 2330 or 00631L
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getStockDetail(code: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getStockDetail(code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * One-minute closes of the latest session (from Yahoo Finance), cached for 30 seconds.
+     * @summary Stock intraday series
+     * @param {string} code Stock code such as 2330 or 00631L
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getStockIntraday(code: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getStockIntraday(code, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Every strategy with its rules, sources and tunable parameters.
+     * @summary Strategy library
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getStrategies(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getStrategies(options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Login
@@ -192,6 +1630,29 @@ export class DefaultApi extends BaseAPI {
      */
     public logout(options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).logout(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Allocations must add up to at most 100%.
+     * @summary Save capital and applied strategies
+     * @param {Settings} settings 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public putSettings(settings: Settings, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).putSettings(settings, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Backtests the strategy over the stored history. Signals at each close, fills at the next open, Taiwan fees and tax included, compared with buying 0050.
+     * @summary Simulate a strategy
+     * @param {string} id 
+     * @param {SimulateRequest} simulateRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public simulateStrategy(id: string, simulateRequest: SimulateRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).simulateStrategy(id, simulateRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

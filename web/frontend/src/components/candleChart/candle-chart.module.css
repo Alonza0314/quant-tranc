@@ -1,0 +1,46 @@
+.wrap {
+  position: relative;
+}
+
+.wrap svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.wrap text {
+  font: 12px var(--font-text);
+  fill: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-height: 1.4rem;
+  font-size: 0.8125rem;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 0.3rem;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 200px;
+  color: var(--mute);
+}

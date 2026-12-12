@@ -1,0 +1,198 @@
+.status {
+  margin-bottom: 1rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--mute);
+}
+
+.empty a {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  background: var(--panel);
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.table button {
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.sellRow td {
+  background: var(--up-tint);
+}
+
+.sellTag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 4px;
+  background: var(--up);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.strategy {
+  color: var(--teal) !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.sub {
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.reason {
+  min-width: 15rem;
+  font-size: 0.875rem;
+}
+
+.note {
+  margin: 0.85rem 0 0;
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.up {
+  color: var(--up);
+  font-weight: 600;
+}
+
+.down {
+  color: var(--down);
+  font-weight: 600;
+}
+
+.flat {
+  color: var(--ink);
+}
+
+.flash_up {
+  animation: flashUp 0.9s ease;
+}
+
+.flash_down {
+  animation: flashDown 0.9s ease;
+}
+
+@keyframes flashUp {
+  from { background: var(--up-tint); }
+}
+
+@keyframes flashDown {
+  from { background: var(--down-tint); }
+}
+
+/* narrow screens: each holding becomes a small card, verdict and 已賣出 stay visible */
+.tableWrap {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      "stock now pnl"
+      "strategy cost shares"
+      "reason reason reason"
+      "action action action";
+    gap: 0.35rem 1rem;
+    padding: 0.75rem 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .table td:nth-child(1) { grid-area: stock; }
+  .table td:nth-child(2) { grid-area: strategy; }
+  .table td:nth-child(3) { grid-area: now; }
+  .table td:nth-child(4) { grid-area: cost; }
+  .table td:nth-child(5) { grid-area: shares; }
+  .table td:nth-child(6) { grid-area: pnl; }
+  .table td:nth-child(7) { grid-area: reason; margin-top: 0.25rem; }
+
+  .table td:nth-child(4)::before { content: "成本 "; color: var(--mute); font-size: 0.8125rem; }
+
+  .table td:nth-child(8) {
+    grid-area: action;
+    text-align: left !important;
+  }
+}

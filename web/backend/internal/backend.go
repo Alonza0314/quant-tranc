@@ -1,13 +1,15 @@
 package internal
 
 import (
-	"backend/config"
-	"backend/constant"
-	sysctx "backend/internal/context"
-	"backend/internal/processor"
-	"backend/logger"
 	"context"
 	"fmt"
+	"github.com/Alonza0314/quant-tranc/web/backend/config"
+	"github.com/Alonza0314/quant-tranc/web/backend/constant"
+	sysctx "github.com/Alonza0314/quant-tranc/web/backend/internal/context"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/history"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/market"
+	"github.com/Alonza0314/quant-tranc/web/backend/internal/processor"
+	"github.com/Alonza0314/quant-tranc/web/backend/logger"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -79,6 +81,32 @@ func NewBackend(config *config.Config, logger *logger.BackendLogger) *backend {
 
 			SystemContext: sysCtx,
 
+			QuoteSource: market.NewQuoteSource(&market.QuoteSourceIE{
+				Python:   config.Backend.Market.Python,
+				Timeout:  config.Backend.Market.Timeout,
+				CacheTTL: config.Backend.Market.CacheTTL,
+				Log:      logger.MktLog,
+			}),
+			OverviewSource: market.NewOverviewSource(&market.OverviewSourceIE{
+				Python:   config.Backend.Market.Python,
+				Timeout:  config.Backend.Market.Timeout,
+				CacheTTL: config.Backend.Market.CacheTTL,
+				Log:      logger.MktLog,
+			}),
+			StockSource: market.NewStockSource(&market.StockSourceIE{
+				Python:  config.Backend.Market.Python,
+				Timeout: config.Backend.Market.Timeout,
+				Log:     logger.MktLog,
+			}),
+			History: history.NewSyncer(&history.SyncerIE{
+				Store:       sysCtx,
+				Fetch:       market.NewDayFetcher(config.Backend.Market.Python, config.Backend.Market.Timeout),
+				HistoryDays: config.Backend.History.Days,
+				Interval:    config.Backend.History.SyncInterval,
+				Pause:       config.Backend.History.Pause,
+				Log:         logger.MktLog,
+			}),
+
 			BackendLogger: logger,
 		}),
 
@@ -93,7 +121,6 @@ func NewBackend(config *config.Config, logger *logger.BackendLogger) *backend {
 	b.router.NoRoute(b.returnPages())
 
 	addServices(b.router, b)
-	addMiddleware(b.router)
 
 	return b
 }
@@ -132,6 +159,8 @@ func (b *backend) Start() {
 	time.Sleep(500 * time.Millisecond)
 
 	b.BckLog.Infof("Backend server started on port: %d", b.port)
+
+	b.StartHistorySync()
 }
 
 func (b *backend) Stop() {
@@ -161,6 +190,8 @@ func addServices(router *gin.Engine, b *backend) {
 	authGroup.Use(addAuthMiddleware(b))
 
 	addRoutes(apiGroup, b.getAccountRoutes())
+	addRoutes(authGroup, b.getMarketRoutes())
+	addRoutes(authGroup, b.getStrategyRoutes())
 }
 
 func addRoutes(group *gin.RouterGroup, routes util.Routes) {

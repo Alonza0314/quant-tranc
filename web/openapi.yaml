@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: full-stack-framework API
+  title: quant-tranc API
   description: The source of truth for the backend API. Edit this file, then run `make openapi` to regenerate web/frontend/src/api.
   version: 1.0.0
 servers:
@@ -51,7 +51,440 @@ paths:
         '204':
           description: No Content
 
+  /api/quotes:
+    get:
+      summary: Latest TWSE quotes
+      description: |
+        Near-real-time quotes from the TWSE market information system for listed
+        (上市) and OTC (上櫃) stocks and ETFs, cached by the backend for a few seconds.
+        Outside trading hours the last session's figures are returned.
+      operationId: getQuotes
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - name: codes
+          in: query
+          required: true
+          description: Comma-separated stock codes, at most 50
+          schema:
+            type: string
+            example: '2330,0050,00631L'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotesResponse'
+        '400':
+          description: Invalid or missing stock codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '502':
+          description: TWSE could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
+  /api/market/overview:
+    get:
+      summary: Taiwan market snapshot
+      description: |
+        TAIEX (加權指數), the OTC index (櫃買指數), two sector indexes and the
+        near-month TAIEX future, with today's one-minute series for the two main
+        indexes. Cached by the backend for a few seconds.
+      operationId: getMarketOverview
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketOverviewResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '502':
+          description: TWSE could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
+  /api/stocks/{code}:
+    get:
+      summary: Stock detail
+      description: |
+        About four months of daily bars (TWSE for listed, TPEx for OTC), the
+        exchange's P/E, dividend yield and P/B, and company facts. Cached for
+        30 minutes. Use /api/quotes for the live price.
+      operationId: getStockDetail
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/StockCode'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockDetailResponse'
+        '400':
+          description: Invalid stock code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: No such stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '502':
+          description: The exchange could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
+  /api/stocks/{code}/intraday:
+    get:
+      summary: Stock intraday series
+      description: One-minute closes of the latest session (from Yahoo Finance), cached for 30 seconds.
+      operationId: getStockIntraday
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/StockCode'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockIntradayResponse'
+        '400':
+          description: Invalid stock code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: No such stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '502':
+          description: A data source could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/history/status:
+    get:
+      summary: Market history status
+      description: How much daily history is stored and whether the background download is running.
+      operationId: getHistoryStatus
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryStatus'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/strategies:
+    get:
+      summary: Strategy library
+      description: Every strategy with its rules, sources and tunable parameters.
+      operationId: getStrategies
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategiesResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/strategies/{id}/simulate:
+    post:
+      summary: Simulate a strategy
+      description: Backtests the strategy over the stored history. Signals at each close, fills at the next open, Taiwan fees and tax included, compared with buying 0050.
+      operationId: simulateStrategy
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulateResponse'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: No such strategy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '409':
+          description: Not enough history yet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/settings:
+    get:
+      summary: Capital and applied strategies
+      operationId: getSettings
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    put:
+      summary: Save capital and applied strategies
+      description: Allocations must add up to at most 100%.
+      operationId: putSettings
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          description: Invalid settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/recommendations:
+    get:
+      summary: Recommendations for the next session
+      description: Scans the whole market at the latest close. Lists what each applied strategy buys at the next open, and whether each holding should be sold under its own strategy.
+      operationId: getRecommendations
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationsResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/recommendations/{strategyId}/{code}:
+    get:
+      summary: Why a stock is (or is not) a signal of a strategy
+      description: "Explains one stock under one strategy at the latest close: today's status, reason, exit plan, a price chart and the strategy's past trades in this stock. Uses the applied plan's params, else the strategy's defaults."
+      operationId: getSignalDetail
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: strategyId, in: path, required: true, schema: { type: string } }
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignalDetail'
+        '400':
+          description: Malformed stock code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: Unknown strategy or stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '409':
+          description: The history is still downloading
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/holdings:
+    get:
+      summary: Holdings
+      description: Positions the user bought by hand, each tied to a strategy.
+      operationId: getHoldings
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoldingsResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+    post:
+      summary: Record a holding
+      operationId: addHolding
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldingRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holding'
+        '400':
+          description: Invalid holding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+  /api/holdings/{id}:
+    delete:
+      summary: Remove a holding
+      description: After selling it.
+      operationId: deleteHolding
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Removed
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: No such holding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
 components:
+  parameters:
+    StockCode:
+      name: code
+      in: path
+      required: true
+      description: Stock code such as 2330 or 00631L
+      schema:
+        type: string
+        example: '2330'
   # add `security: [ { bearerAuth: [] } ]` to any path served behind the
   # backend's auth middleware
   securitySchemes:
@@ -87,3 +520,621 @@ components:
       properties:
         message:
           type: string
+    QuotesResponse:
+      type: object
+      required:
+        - quotes
+        - notFound
+        - marketOpen
+        - refreshSeconds
+        - fetchedAt
+      properties:
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quote'
+        notFound:
+          description: Requested codes the exchange does not know
+          type: array
+          items:
+            type: string
+        marketOpen:
+          description: Whether the regular session (09:00-13:30 Taipei, weekdays) is running
+          type: boolean
+        refreshSeconds:
+          description: Suggested polling interval
+          type: integer
+        fetchedAt:
+          type: string
+          format: date-time
+    Quote:
+      type: object
+      required:
+        - code
+        - name
+        - market
+        - price
+        - traded
+        - prevClose
+        - open
+        - high
+        - low
+        - change
+        - changePercent
+        - volume
+        - bid
+        - ask
+        - bids
+        - asks
+        - limitUp
+        - limitDown
+        - date
+        - time
+      properties:
+        code:
+          type: string
+          example: '2330'
+        name:
+          type: string
+          example: 台積電
+        market:
+          description: tse for listed, otc for over-the-counter
+          type: string
+          enum: [tse, otc]
+        price:
+          description: Last trade; before any trade, the order book midpoint or the previous close
+          type: number
+          nullable: true
+        traded:
+          description: False when there has been no trade yet today
+          type: boolean
+        prevClose:
+          type: number
+          nullable: true
+        open:
+          type: number
+          nullable: true
+        high:
+          type: number
+          nullable: true
+        low:
+          type: number
+          nullable: true
+        change:
+          type: number
+          nullable: true
+        changePercent:
+          type: number
+          nullable: true
+        volume:
+          description: Board lots (張) traded today
+          type: integer
+          format: int64
+        bid:
+          type: number
+          nullable: true
+        ask:
+          type: number
+          nullable: true
+        bids:
+          description: Five best bids, best first
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLevel'
+        asks:
+          description: Five best asks, best first
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLevel'
+        limitUp:
+          type: number
+          nullable: true
+        limitDown:
+          type: number
+          nullable: true
+        date:
+          type: string
+          example: '2026-12-09'
+        time:
+          description: Taipei time of the quote, HH:MM:SS
+          type: string
+          example: '11:39:10'
+    MarketOverviewResponse:
+      type: object
+      required:
+        - indexes
+        - futures
+        - marketOpen
+        - refreshSeconds
+        - fetchedAt
+      properties:
+        indexes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarketIndex'
+        futures:
+          description: Near-month TAIEX future, null when TAIFEX data is unavailable
+          allOf:
+            - $ref: '#/components/schemas/MarketIndex'
+          nullable: true
+        marketOpen:
+          type: boolean
+        refreshSeconds:
+          type: integer
+        fetchedAt:
+          type: string
+          format: date-time
+    MarketIndex:
+      type: object
+      required:
+        - code
+        - name
+        - market
+        - value
+        - prevClose
+        - open
+        - high
+        - low
+        - change
+        - changePercent
+        - turnover
+        - series
+        - date
+        - time
+      properties:
+        code:
+          type: string
+          example: t00
+        name:
+          type: string
+          example: 加權指數
+        market:
+          type: string
+          enum: [tse, otc, taifex]
+        value:
+          type: number
+          nullable: true
+        prevClose:
+          type: number
+          nullable: true
+        open:
+          type: number
+          nullable: true
+        high:
+          type: number
+          nullable: true
+        low:
+          type: number
+          nullable: true
+        change:
+          type: number
+          nullable: true
+        changePercent:
+          type: number
+          nullable: true
+        turnover:
+          description: NT$ traded today; only for the TAIEX and OTC indexes
+          type: number
+          nullable: true
+        series:
+          description: One-minute values since the open; empty for sector indexes and futures
+          type: array
+          items:
+            $ref: '#/components/schemas/PricePoint'
+        date:
+          type: string
+        time:
+          type: string
+    PricePoint:
+      type: object
+      required:
+        - time
+        - value
+      properties:
+        time:
+          type: string
+          example: '09:01'
+        value:
+          type: number
+    OrderLevel:
+      type: object
+      required: [price, volume]
+      properties:
+        price:
+          type: number
+        volume:
+          description: Board lots (張)
+          type: integer
+          format: int64
+    DailyBar:
+      type: object
+      required: [date, open, high, low, close, volume]
+      properties:
+        date:
+          type: string
+          example: '2026-12-08'
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        close:
+          type: number
+        volume:
+          description: Board lots (張)
+          type: integer
+          format: int64
+    Valuation:
+      type: object
+      required: [date, pe, dividendYield, pb]
+      properties:
+        date:
+          type: string
+        pe:
+          type: number
+          nullable: true
+        dividendYield:
+          description: Percent
+          type: number
+          nullable: true
+        pb:
+          type: number
+          nullable: true
+    CompanyProfile:
+      type: object
+      required: [fullName, chairman, listedOn, foundedOn, capital, website, address]
+      properties:
+        fullName:
+          type: string
+        chairman:
+          type: string
+        listedOn:
+          type: string
+          nullable: true
+        foundedOn:
+          type: string
+          nullable: true
+        capital:
+          description: Paid-in capital, NT$
+          type: number
+          nullable: true
+        website:
+          type: string
+        address:
+          type: string
+    StockDetailResponse:
+      type: object
+      required: [code, name, market, industry, daily, valuation, profile, fetchedAt]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        market:
+          type: string
+          enum: [tse, otc]
+        industry:
+          description: Industry name, empty for ETFs
+          type: string
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyBar'
+        valuation:
+          allOf:
+            - $ref: '#/components/schemas/Valuation'
+          nullable: true
+        profile:
+          description: Null for ETFs and other funds
+          allOf:
+            - $ref: '#/components/schemas/CompanyProfile'
+          nullable: true
+        fetchedAt:
+          type: string
+          format: date-time
+    StockIntradayResponse:
+      type: object
+      required: [code, date, prevClose, series, marketOpen, refreshSeconds, fetchedAt]
+      properties:
+        code:
+          type: string
+        date:
+          type: string
+        prevClose:
+          type: number
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/PricePoint'
+        marketOpen:
+          type: boolean
+        refreshSeconds:
+          type: integer
+        fetchedAt:
+          type: string
+          format: date-time
+    HistoryStatus:
+      type: object
+      required: [syncing, done, total, tradingDays, stocks, firstDate, lastDate, lastError, lastSyncAt]
+      properties:
+        syncing: { type: boolean }
+        done: { type: integer, description: Dates fetched in the current pass }
+        total: { type: integer, description: Dates the current pass has to fetch }
+        tradingDays: { type: integer }
+        stocks: { type: integer }
+        firstDate: { type: string }
+        lastDate: { type: string }
+        lastError: { type: string }
+        lastSyncAt: { type: string, description: 'RFC 3339, empty before the first pass' }
+    StrategyParam:
+      type: object
+      required: [key, label, unit, help, min, max, step, default]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        unit: { type: string }
+        help: { type: string }
+        min: { type: number }
+        max: { type: number }
+        step: { type: number }
+        default: { type: number }
+    StrategySource:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { type: string }
+    StrategyInfo:
+      type: object
+      required: [id, name, category, summary, fits, risks, sources, params, rules]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string }
+        summary: { type: string }
+        fits: { type: string }
+        risks: { type: string }
+        sources: { type: array, items: { $ref: '#/components/schemas/StrategySource' } }
+        params: { type: array, items: { $ref: '#/components/schemas/StrategyParam' } }
+        rules: { type: array, items: { type: string }, description: 'Rules at the default parameters' }
+    StrategiesResponse:
+      type: object
+      required: [strategies]
+      properties:
+        strategies: { type: array, items: { $ref: '#/components/schemas/StrategyInfo' } }
+    StrategyParams:
+      type: object
+      additionalProperties: { type: number }
+    SimulateRequest:
+      type: object
+      required: [params, capital, maxPositions, oddLot, days]
+      properties:
+        params: { $ref: '#/components/schemas/StrategyParams' }
+        capital: { type: number }
+        maxPositions: { type: integer, minimum: 1, maximum: 50 }
+        oddLot: { type: boolean }
+        days: { type: integer, minimum: 20, description: Trading days to simulate }
+    EquityPoint:
+      type: object
+      required: [date, value]
+      properties:
+        date: { type: string }
+        value: { type: number }
+    SimTrade:
+      type: object
+      required: [code, name, entryDate, entryPrice, exitDate, exitPrice, shares, return, holdDays, entryReason, exitReason]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        entryDate: { type: string }
+        entryPrice: { type: number }
+        exitDate: { type: string, description: Empty while still held at the end }
+        exitPrice: { type: number }
+        shares: { type: number }
+        return: { type: number, description: 'After costs, dividends included' }
+        holdDays: { type: integer }
+        entryReason: { type: string }
+        exitReason: { type: string }
+    SimMetrics:
+      type: object
+      required: [totalReturn, cagr, maxDrawdown, sharpe, winRate, trades, avgHoldDays, exposure, costs, benchmarkReturn, benchmarkCagr, benchmarkMaxDrawdown]
+      properties:
+        totalReturn: { type: number }
+        cagr: { type: number }
+        maxDrawdown: { type: number }
+        sharpe: { type: number }
+        winRate: { type: number }
+        trades: { type: integer }
+        avgHoldDays: { type: number }
+        exposure: { type: number }
+        costs: { type: number }
+        benchmarkReturn: { type: number }
+        benchmarkCagr: { type: number }
+        benchmarkMaxDrawdown: { type: number }
+    SimResult:
+      type: object
+      required: [startDate, endDate, equity, benchmark, metrics, trades]
+      properties:
+        startDate: { type: string }
+        endDate: { type: string }
+        equity: { type: array, items: { $ref: '#/components/schemas/EquityPoint' } }
+        benchmark: { type: array, items: { $ref: '#/components/schemas/EquityPoint' } }
+        metrics: { $ref: '#/components/schemas/SimMetrics' }
+        trades: { type: array, items: { $ref: '#/components/schemas/SimTrade' } }
+    SimulateResponse:
+      type: object
+      required: [rules, result]
+      properties:
+        rules: { type: array, items: { type: string } }
+        result: { $ref: '#/components/schemas/SimResult' }
+    Plan:
+      type: object
+      required: [strategyId, allocationPct, maxPositions, params]
+      properties:
+        strategyId: { type: string }
+        allocationPct: { type: number, description: Percent of the capital }
+        maxPositions: { type: integer }
+        params: { $ref: '#/components/schemas/StrategyParams' }
+    Settings:
+      type: object
+      required: [capital, oddLot, plans]
+      properties:
+        capital: { type: number }
+        oddLot: { type: boolean }
+        plans: { type: array, items: { $ref: '#/components/schemas/Plan' } }
+    Metric:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: string }
+    BuyRecommendation:
+      type: object
+      required: [strategyId, strategyName, code, name, market, close, reason, metrics, shares, amount, rank, backup]
+      properties:
+        strategyId: { type: string }
+        strategyName: { type: string }
+        code: { type: string }
+        name: { type: string }
+        market: { type: string }
+        close: { type: number }
+        reason: { type: string }
+        metrics: { type: array, items: { $ref: '#/components/schemas/Metric' } }
+        shares: { type: integer, format: int64, description: 'Suggested shares, 0 when the budget is too small' }
+        amount: { type: number }
+        rank: { type: integer }
+        backup: { type: boolean, description: 'Beyond the free slots, an alternative' }
+    HoldingRecommendation:
+      type: object
+      required: [holdingId, code, name, strategyId, strategyName, action, reason, close, entryDate, entryPrice, shares, return, heldDays, maxHoldDays, stopPrice, takeProfitPrice]
+      properties:
+        holdingId: { type: string }
+        code: { type: string }
+        name: { type: string }
+        strategyId: { type: string }
+        strategyName: { type: string }
+        action: { type: string, enum: [sell, hold] }
+        reason: { type: string }
+        close: { type: number }
+        entryDate: { type: string }
+        entryPrice: { type: number }
+        shares: { type: integer, format: int64 }
+        return: { type: number }
+        heldDays: { type: integer }
+        maxHoldDays: { type: integer }
+        stopPrice: { type: number, nullable: true }
+        takeProfitPrice: { type: number, nullable: true }
+    SignalPoint:
+      type: object
+      required: [date, close, ma20, ma60]
+      properties:
+        date: { type: string }
+        close: { type: number }
+        ma20: { type: number, nullable: true }
+        ma60: { type: number, nullable: true }
+    SignalLevel:
+      type: object
+      required: [kind, label, price]
+      properties:
+        kind: { type: string, enum: [entry, stop, target] }
+        label: { type: string }
+        price: { type: number }
+    SignalOrder:
+      type: object
+      required: [perPosition, shares, amount, oddLot]
+      properties:
+        perPosition: { type: number }
+        shares: { type: integer, format: int64 }
+        amount: { type: number }
+        oddLot: { type: boolean }
+    SignalPast:
+      type: object
+      required: [startDate, trades, closed, wins, avgReturn, avgHold]
+      properties:
+        startDate: { type: string }
+        trades: { type: array, items: { $ref: '#/components/schemas/SimTrade' } }
+        closed: { type: integer }
+        wins: { type: integer }
+        avgReturn: { type: number }
+        avgHold: { type: number }
+    SignalDetail:
+      type: object
+      required: [date, code, name, market, close, strategyId, strategyName, status, reason, metrics, rank, matches, idleReason, planApplied, params, rules, exitPlan, levels, order, holding, chart, past]
+      properties:
+        date: { type: string }
+        code: { type: string }
+        name: { type: string }
+        market: { type: string }
+        close: { type: number }
+        strategyId: { type: string }
+        strategyName: { type: string }
+        status: { type: string, enum: [buy, backup, hold, sell, match, none] }
+        reason: { type: string }
+        metrics: { type: array, items: { $ref: '#/components/schemas/Metric' } }
+        rank: { type: integer }
+        matches: { type: integer }
+        idleReason: { type: string }
+        planApplied: { type: boolean }
+        params: { type: object, additionalProperties: { type: number } }
+        rules: { type: array, items: { type: string } }
+        exitPlan: { type: array, items: { type: string } }
+        levels: { type: array, items: { $ref: '#/components/schemas/SignalLevel' } }
+        order: { allOf: [ { $ref: '#/components/schemas/SignalOrder' } ], nullable: true }
+        holding: { allOf: [ { $ref: '#/components/schemas/HoldingRecommendation' } ], nullable: true }
+        chart: { type: array, items: { $ref: '#/components/schemas/SignalPoint' } }
+        past: { allOf: [ { $ref: '#/components/schemas/SignalPast' } ], nullable: true }
+    PlanSummary:
+      type: object
+      required: [strategyId, strategyName, budget, perPosition, maxPositions, held, matches, note]
+      properties:
+        strategyId: { type: string }
+        strategyName: { type: string }
+        budget: { type: number }
+        perPosition: { type: number }
+        maxPositions: { type: integer }
+        held: { type: integer }
+        matches: { type: integer }
+        note: { type: string }
+    Recommendations:
+      type: object
+      required: [date, plans, buys, holdings]
+      properties:
+        date: { type: string, description: The close the signals come from }
+        plans: { type: array, items: { $ref: '#/components/schemas/PlanSummary' } }
+        buys: { type: array, items: { $ref: '#/components/schemas/BuyRecommendation' } }
+        holdings: { type: array, items: { $ref: '#/components/schemas/HoldingRecommendation' } }
+    RecommendationsResponse:
+      type: object
+      required: [settings, history, recommendations]
+      properties:
+        settings: { $ref: '#/components/schemas/Settings' }
+        history: { $ref: '#/components/schemas/HistoryStatus' }
+        recommendations: { $ref: '#/components/schemas/Recommendations' }
+    Holding:
+      type: object
+      required: [id, code, name, strategyId, entryDate, entryPrice, shares, createdAt]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        name: { type: string }
+        strategyId: { type: string }
+        entryDate: { type: string }
+        entryPrice: { type: number }
+        shares: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+    HoldingRequest:
+      type: object
+      required: [code, strategyId, entryDate, entryPrice, shares]
+      properties:
+        code: { type: string }
+        strategyId: { type: string }
+        entryDate: { type: string, description: YYYY-MM-DD }
+        entryPrice: { type: number }
+        shares: { type: integer, format: int64 }
+    HoldingsResponse:
+      type: object
+      required: [holdings]
+      properties:
+        holdings: { type: array, items: { $ref: '#/components/schemas/Holding' } }

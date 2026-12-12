@@ -1,7 +1,7 @@
 package internal
 
 import (
-	"backend/model"
+	"github.com/Alonza0314/quant-tranc/web/backend/model"
 	"net/http"
 
 	"github.com/free-ran-ue/util"
